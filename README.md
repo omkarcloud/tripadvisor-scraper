@@ -22,13 +22,13 @@
 
 TripAdvisor Scraper turns TripAdvisor into clean JSON, pulled live — no blocks, no proxies to manage. Search hotels, restaurants, and attractions by name, list every property in a city with rankings and prices, pull full property details, browse cruises and sailing prices, and paginate every review — all via one API.
 
-**New:** every hotel, restaurant, and attraction also comes with its **website contacts** — emails, phone numbers, social profiles, and the technologies it runs, crawled from the property's own website. TripAdvisor lists at most one phone and website per property; the contact crawl typically finds far more, each with source pages and an official/unofficial flag.
+**New:** add `website_contacts_crawl_mode=homepage` and every hotel, restaurant, and attraction also comes with its **website contacts** — emails, phone numbers, social profiles, and the technologies it runs, crawled from the property's own website. TripAdvisor lists at most one phone and website per property; the contact crawl typically finds far more, each with source pages and an official/unofficial flag.
 
 Reviews come back with rating, trip type, dates, language, owner responses, and reviewer profiles; listings carry ratings, review counts, award badges, rankings, prices, coordinates, and photos.
 
 It works across **45+ locales and 145+ currencies** via `locale` and `currency` — so you get localized results and prices in the currency you need.
 
-- **Rated Excellent — 4.6 based on 25 reviews** on [Trustpilot](https://www.trustpilot.com/review/omkar.cloud). Our open source work is sponsored by [1000+ devs on GitHub](https://github.com/sponsors/omkarcloud).
+- **Rated Excellent — 4.7 based on 37 reviews** on [Trustpilot](https://www.trustpilot.com/review/omkar.cloud). Our open source work is sponsored by [1000+ devs on GitHub](https://github.com/sponsors/omkarcloud).
 
 [![Try the TripAdvisor Scraper API in the live playground — free, no signup](https://img.shields.io/badge/%E2%96%B6%20Playground-Run%20a%20live%20request%2C%20free-brightgreen?style=for-the-badge)](https://www.omkar.cloud/tools/tripadvisor-scraper-api/playground?utm_source=github&utm_medium=cpc&utm_content=badge)
 
@@ -43,7 +43,7 @@ The same scraper is also available on **Apify**:
 One request to the hotel details API returns the full profile **plus the contacts found on the hotel's own website**:
 
 ```
-GET https://tripadvisor-scraper-api.omkar.cloud/tripadvisor/hotels/detail?query=Swissotel Chicago
+GET https://tripadvisor-scraper-api.omkar.cloud/tripadvisor/hotels/detail?query=Swissotel Chicago&website_contacts_crawl_mode=homepage
 ```
 
 ```json
@@ -84,7 +84,7 @@ GET https://tripadvisor-scraper-api.omkar.cloud/tripadvisor/hotels/detail?query=
 
 *Trimmed for readability — the full response also has the rating distribution, AI review summary, review keywords, photo gallery, room tips, FAQs, nearby entities, and booking offers.*
 
-The `website` and `phone` are what TripAdvisor itself lists. **`website_contacts` goes further:** we crawl the hotel's own website with our open-source **[Website Email Contact Scraper](https://github.com/omkarcloud/website-email-contact-scraper)** and return every email, phone number, social profile, and technology found on it — each with source pages and an official/unofficial flag. It's on all three detail endpoints (hotels, restaurants, attractions); set the crawl depth with `website_contacts_crawl_mode` (`homepage` default, `deep`, or `off`).
+The `website` and `phone` are what TripAdvisor itself lists. **`website_contacts` goes further:** with `website_contacts_crawl_mode` set, we crawl the hotel's own website with our open-source **[Website Email Contact Scraper](https://github.com/omkarcloud/website-email-contact-scraper)** and return every email, phone number, social profile, and technology found on it — each with source pages and an official/unofficial flag. It's on all three detail endpoints (hotels, restaurants, attractions); pick the crawl depth with `website_contacts_crawl_mode`: `homepage` or `deep` (default `off`: no crawl).
 
 **[Run this exact request in the Playground — no signup, no key →](https://www.omkar.cloud/tools/tripadvisor-scraper-api/playground?utm_source=github&utm_medium=cpc&utm_content=example)**
 
@@ -196,7 +196,7 @@ GET /tripadvisor/hotels/detail?query=114581
 
 - **Search** resolves a query into matching locations (cities and hotels), each with entity ID, coordinates, and cross-links to that place's hotels/restaurants/attractions. Takes `query` (required) and `locale`.
 - **List** returns every hotel in a city, ranked, 30 per page — with rating, review count, price and price range, award badges, ranking, hotel class, style scores, address, coordinates, subratings, and a review snippet.
-- **Detail** returns the full hotel profile. Takes `query` (required), `locale`, and **`website_contacts_crawl_mode`** (`homepage` default / `deep` / `off`) — which crawls the hotel's own website and adds `website_contacts` (emails, phones, social profiles, technologies) just below `website`. List also takes `page`, `check_in_date`, `check_out_date`, `rooms`, `adults`, `min_rating`, `is_5_star`, `awards`, and `currency`.
+- **Detail** returns the full hotel profile. Takes `query` (required), `locale`, and **`website_contacts_crawl_mode`** (`homepage` or `deep`; default `off`, no crawl) — which crawls the hotel's own website and adds `website_contacts` (emails, phones, social profiles, technologies) just below `website`. List also takes `page`, `check_in_date`, `check_out_date`, `rooms`, `adults`, `min_rating`, `is_5_star`, `awards`, and `currency`.
 
 | List parameter | Required | Default | Description |
 |-----------|----------|---------|-------------|
@@ -263,7 +263,7 @@ GET /tripadvisor/restaurants/detail?query=Piccola+Cucina,+New+York
 
 - **Search** resolves a query into matching locations. Takes `query` (required) and `locale`.
 - **List** returns every restaurant in a city, 30 per page — with rating, review count, phone, menu link, cuisines, price range, opening hours, review snippets, reservation providers, and delivery flags. Takes `query` (required), `page`, `min_rating` (`3`/`4`/`5`), `establishment_types` (`restaurants`, `quick_bites`, `coffee_tea`, `bakeries`, `dessert`, `bars_pubs`, …), `meal_types` (`breakfast`, `brunch`, `lunch`, `dinner`), and `locale`.
-- **Detail** returns the full restaurant profile. Takes `query` (required), `locale`, and **`website_contacts_crawl_mode`** (`homepage` default / `deep` / `off`) — which crawls the restaurant's own website and adds `website_contacts` (emails, phones, social profiles, technologies).
+- **Detail** returns the full restaurant profile. Takes `query` (required), `locale`, and **`website_contacts_crawl_mode`** (`homepage` or `deep`; default `off`, no crawl) — which crawls the restaurant's own website and adds `website_contacts` (emails, phones, social profiles, technologies).
 
 <details>
 <summary>Sample Response — Restaurant List (click to expand)</summary>
@@ -313,7 +313,7 @@ GET /tripadvisor/attractions/detail?query=Central+Park,+New+York
 
 - **Search** resolves a query into matching locations. Takes `query` (required) and `locale`.
 - **List** returns every attraction in a city, 30 per page — with rating, review count, categories, award badges, description, neighborhood, ticket/tour links, and experiences count. Takes `query` (required), `page`, `good_for` (`good_for_kids`, `good_for_couples`, `free_entry`, `hidden_gems`, `adventurous`, …), `min_rating`, `awards`, `currency`, and `locale`.
-- **Detail** returns the full attraction profile. Takes `query` (required), `locale`, and **`website_contacts_crawl_mode`** (`homepage` default / `deep` / `off`) — which crawls the attraction's own website and adds `website_contacts` (emails, phones, social profiles, technologies).
+- **Detail** returns the full attraction profile. Takes `query` (required), `locale`, and **`website_contacts_crawl_mode`** (`homepage` or `deep`; default `off`, no crawl) — which crawls the attraction's own website and adds `website_contacts` (emails, phones, social profiles, technologies).
 
 <details>
 <summary>Sample Response — Attractions List (click to expand)</summary>
@@ -410,7 +410,7 @@ Yes. The playground runs live requests in your browser — free, no account, no 
 
 ### How does the API find property emails, phone numbers, and social profiles?
 
-TripAdvisor lists at most one phone and website per property. We go further: on the hotel, restaurant, and attraction **detail** endpoints, the property's own website is crawled by our open-source **[Website Email Contact Scraper](https://github.com/omkarcloud/website-email-contact-scraper)**, and every email, phone number, social profile, and technology it finds comes back as `website_contacts`, each with the source pages and an `is_likely_official` flag. Control the crawl depth with `website_contacts_crawl_mode` (`homepage` default, `deep`, or `off`).
+TripAdvisor lists at most one phone and website per property. We go further: on the hotel, restaurant, and attraction **detail** endpoints, set `website_contacts_crawl_mode` and the property's own website is crawled by our open-source **[Website Email Contact Scraper](https://github.com/omkarcloud/website-email-contact-scraper)**, and every email, phone number, social profile, and technology it finds comes back as `website_contacts`, each with the source pages and an `is_likely_official` flag. Pick the crawl depth with `website_contacts_crawl_mode`: `homepage` or `deep` (default `off`: no crawl).
 
 Want the same contact extraction for any website, free? **[Get the Website Email Contact Scraper on GitHub →](https://github.com/omkarcloud/website-email-contact-scraper)**
 
@@ -451,7 +451,7 @@ Yes. Search, list, detail, and reviews endpoints accept a location name, a full 
 Built by developers, for developers — when you reach out, you talk to the engineers who built the API, not a support script. Message us anytime and we'll solve your query within 1 working day.
 
 
-[![Contact Us on WhatsApp about TripAdvisor Scraper](https://raw.githubusercontent.com/omkarcloud/assets/master/images/whatsapp-us.png)](https://api.whatsapp.com/send?phone=918178804274&text=I%20have%20a%20question%20about%20the%20TripAdvisor%20Scraper%20API.)
+[![Contact Us on WhatsApp about TripAdvisor Scraper](https://raw.githubusercontent.com/omkarcloud/assets/master/images/whatsapp-us.png)](https://www.omkar.cloud/l/tripadvisor-scraper-github-whatsapp)
 
 Email: [happy.to.help@omkar.cloud](mailto:happy.to.help@omkar.cloud?subject=TripAdvisor%20Scraper%20API%20Question)
 
